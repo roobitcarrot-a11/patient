@@ -1,0 +1,12 @@
+src/main/java/test/controller/PasswordUtil.java
+src/main/java/test/controller/PatientController.java
+src/main/java/test/controller/HomeController.java
+src/main/java/test/controller/PatientQrGenerator.java
+src/main/java/test/controller/Etudiant.java
+src/main/java/test/controller/TestController.java
+src/main/java/test/controller/DemoAuthController.java
+src/main/java/test/controller/AuthController.java
+src/main/java/test/controller/Patient.java
+src/main/java/test/controller/TestResponse.java
+src/main/java/test/controller/PatientRepository.java
+src/main/java/test/controller/PasswordHashTool.java
