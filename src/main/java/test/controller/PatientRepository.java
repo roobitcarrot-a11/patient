@@ -57,7 +57,7 @@ final class PatientRepository {
     List<Patient> findAll() throws SQLException {
         List<Patient> patients = new ArrayList<>();
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(
-                "SELECT id, nom, prenom, email, date_naissance, role FROM patient ORDER BY nom, prenom");
+                "SELECT id, nom, prenom, email, date_naissance, role FROM patient ORDER BY id ASC");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Patient p = readPatient(rs);
