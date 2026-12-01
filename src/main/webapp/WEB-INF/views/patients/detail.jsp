@@ -18,7 +18,7 @@
       <dt>Rôle</dt><dd><%= esc(patient.getRole()) %></dd>
     </dl>
     <h2>Code QR</h2>
-    <img src="<%= esc(request.getAttribute("qrImage")) %>" width="300" height="300" alt="QR code du patient">
+    <img src="<%= esc(request.getAttribute("qrImageUrl")) %>" width="300" height="300" alt="QR code du patient">
     <p>Le QR contient l'identifiant, le nom, le prénom, l'e-mail et la date de naissance.</p>
     <p><a href="${pageContext.request.contextPath}/patients/edit?id=<%= patient.getId() %>">Modifier</a></p>
   <% } else { %>

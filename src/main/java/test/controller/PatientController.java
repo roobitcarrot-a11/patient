@@ -33,7 +33,7 @@ public class PatientController {
             PatientQrGenerator.generate(patient);
             ModelAndView view = new ModelAndView("patients/detail");
             view.addAttribute("patient", patient);
-            view.addAttribute("qrImage", PatientQrGenerator.asDataUri(patient.getId()));
+            view.addAttribute("qrImageUrl", PatientQrGenerator.publicUrl(patient.getId()));
             return view;
         } catch (Exception e) {
             ModelAndView view = notFound();

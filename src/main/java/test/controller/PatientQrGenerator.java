@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Base64;
+import java.nio.file.attribute.PosixFilePermission;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Properties;
@@ -35,8 +35,10 @@ public final class PatientQrGenerator {
         }
         Path directory = outputDirectory().resolve(String.valueOf(patient.getId()));
         Files.createDirectories(directory);
+        makeApacheReadable(directory, true);
         Path destination = directory.resolve("qr-code.png");
         writeQr(jsonFor(patient), destination);
+        makeApacheReadable(destination, false);
         return destination;
     }
 
@@ -51,10 +53,12 @@ public final class PatientQrGenerator {
         }
     }
 
-    /** Renvoie l'image en data URI pour l'afficher dans la fiche JSP. */
-    public static String asDataUri(long patientId) throws IOException {
-        Path image = outputDirectory().resolve(String.valueOf(patientId)).resolve("qr-code.png");
-        return "data:image/png;base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(image));
+    /** URL publique de l'image servie par le VirtualHost Apache. */
+    public static String publicUrl(long patientId) {
+        Properties properties = loadProperties();
+        String baseUrl = properties.getProperty("qr.public-base-url", "http://localhost/patients").trim();
+        while (baseUrl.endsWith("/")) baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+        return baseUrl + "/" + patientId + "/qr-code.png";
     }
 
     /**
@@ -80,6 +84,12 @@ public final class PatientQrGenerator {
     }
 
     private static Path outputDirectory() {
+        Properties properties = loadProperties();
+        String configured = properties.getProperty(OUTPUT_PROPERTY, "/usr/apache/cdn/patients").trim();
+        return Paths.get(configured);
+    }
+
+    private static Properties loadProperties() {
         Properties properties = new Properties();
         try (InputStream in = PatientQrGenerator.class.getClassLoader()
                 .getResourceAsStream("application.properties")) {
@@ -87,8 +97,25 @@ public final class PatientQrGenerator {
         } catch (IOException e) {
             throw new IllegalStateException("Impossible de lire application.properties", e);
         }
-        String configured = properties.getProperty(OUTPUT_PROPERTY, "/usr/apache/cdn/patients").trim();
-        return Paths.get(configured);
+        return properties;
+    }
+
+    private static void makeApacheReadable(Path path, boolean directory) throws IOException {
+        Set<PosixFilePermission> permissions = new HashSet<>();
+        permissions.add(PosixFilePermission.OWNER_READ);
+        permissions.add(PosixFilePermission.OWNER_WRITE);
+        permissions.add(PosixFilePermission.GROUP_READ);
+        permissions.add(PosixFilePermission.OTHERS_READ);
+        if (directory) {
+            permissions.add(PosixFilePermission.OWNER_EXECUTE);
+            permissions.add(PosixFilePermission.GROUP_EXECUTE);
+            permissions.add(PosixFilePermission.OTHERS_EXECUTE);
+        }
+        try {
+            Files.setPosixFilePermissions(path, permissions);
+        } catch (UnsupportedOperationException ignored) {
+            // Non-POSIX filesystems keep their default permissions.
+        }
     }
 
     private static void removeQrForDeletedPatients(Set<Long> currentIds) throws IOException {
