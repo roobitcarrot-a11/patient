@@ -8,6 +8,8 @@ BUILD_DIR="build"
 LIB_DIR="lib"
 TOMCAT_WEBAPPS="/home/lavi/tomcat/webapps"
 
+
+
 # Nettoyage et création du répertoire temporaire
 rm -rf $BUILD_DIR
 mkdir -p $BUILD_DIR/WEB-INF/classes
