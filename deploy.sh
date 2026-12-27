@@ -7,9 +7,6 @@ WEB_DIR="src/main/webapp"
 BUILD_DIR="build"
 LIB_DIR="lib"
 TOMCAT_WEBAPPS="/home/lavi/tomcat/webapps"
-SERVLET_API_JAR="$LIB_DIR/servlet-api.jar"
-AUTUMN="$LIB_DIR/autumn.jar"
-ZXING="$LIB_DIR/zxing-core-3.5.4.jar"
 
 # Nettoyage et création du répertoire temporaire
 rm -rf $BUILD_DIR
@@ -17,7 +14,7 @@ mkdir -p $BUILD_DIR/WEB-INF/classes
 
 # Compilation des fichiers Java avec le JAR des Servlets
 find $SRC_DIR -name "*.java" > sources.txt
-javac -parameters -cp $SERVLET_API_JAR:$AUTUMN:$ZXING -d $BUILD_DIR/WEB-INF/classes @sources.txt
+javac -parameters -cp "$LIB_DIR/*" -d $BUILD_DIR/WEB-INF/classes @sources.txt
 #rm sources.txt
 
 cp -r $LIB_DIR/*.jar $WEB_DIR/WEB-INF/lib/
