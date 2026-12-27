@@ -1,4 +1,6 @@
+src/main/java/test/controller/PatientQrQueue.java
 src/main/java/test/controller/PasswordUtil.java
+src/main/java/test/controller/PatientQrConsumer.java
 src/main/java/test/controller/PatientController.java
 src/main/java/test/controller/HomeController.java
 src/main/java/test/controller/PatientQrGenerator.java

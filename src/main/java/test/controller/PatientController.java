@@ -64,12 +64,11 @@ public class PatientController {
             return formError("patients/form", "create", "Création impossible : " + message(e), 0L, nom,
                     prenom, email, dateNaissance, role);
         }
-        Patient patient = patient(id, nom, prenom, email, dateNaissance, role);
         try {
-            PatientQrGenerator.generate(patient);
-            return list();
+            PatientQrQueue.publish(id);
+            return listWithMessage("Patient créé. La génération du QR a été envoyée à RabbitMQ.");
         } catch (Exception e) {
-            return listWithMessage("Patient créé, mais le QR n'a pas pu être écrit : " + message(e));
+            return listWithMessage("Patient créé, mais l'envoi à RabbitMQ a échoué. Vérifiez le broker : " + message(e));
         }
     }
 
